@@ -7,8 +7,9 @@
 radius = 35.52
 height = 130.82
 
-[node name="Player" type="CharacterBody2D" unique_id=1845543893]
+[node name="Player" type="CharacterBody2D" unique_id=1437426609]
 script = ExtResource("1_yr2hd")
+metadata/_custom_type_script = "uid://bknm0qlbv1742"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1879248059]
 shape = SubResource("CapsuleShape2D_doiot")

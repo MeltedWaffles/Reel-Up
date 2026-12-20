@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://ck38g8ckd7423"]
 
-[ext_resource type="Script" uid="uid://trrta86ci365" path="res://src/core/level/prototyping/proto_land.gd" id="1_vtk8u"]
+[ext_resource type="Script" uid="uid://trrta86ci365" path="res://src/levels/prototyping/proto_land.gd" id="1_vtk8u"]
 
 [node name="ProtoLand" type="StaticBody2D" unique_id=1530211117]
 script = ExtResource("1_vtk8u")

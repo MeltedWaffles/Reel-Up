@@ -1,28 +1,24 @@
 [gd_scene format=3 uid="uid://dxyhvc1stgdwt"]
 
-[ext_resource type="Script" uid="uid://y5r87piuk6td" path="res://src/game/game.gd" id="1_eijcj"]
-[ext_resource type="PackedScene" uid="uid://ck38g8ckd7423" path="res://src/core/level/prototyping/proto_land.tscn" id="2_tif62"]
+[ext_resource type="Script" uid="uid://yxv8hjydxc5" path="res://src/core/main/main.gd" id="1_eijcj"]
 
-[node name="Main" type="Node" unique_id=940946504]
-
-[node name="Game" type="Node2D" parent="." unique_id=1484285206 node_paths=PackedStringArray("entities", "world")]
+[node name="Main" type="Node" unique_id=1332277074]
 script = ExtResource("1_eijcj")
-entities = NodePath("Entities")
-world = NodePath("World")
+metadata/_custom_type_script = "uid://yxv8hjydxc5"
 
-[node name="Entities" type="Node2D" parent="Game" unique_id=1434975102]
+[node name="WorldLayer" type="Node2D" parent="." unique_id=1484285206]
 
-[node name="World" type="Node2D" parent="Game" unique_id=752353543]
+[node name="EntityRoot" type="Node2D" parent="WorldLayer" unique_id=1434975102]
+unique_name_in_owner = true
 
-[node name="temp" type="Node2D" parent="Game/World" unique_id=1602911178]
+[node name="LevelRoot" type="Node2D" parent="WorldLayer" unique_id=752353543]
+unique_name_in_owner = true
 
-[node name="ProtoLand" parent="Game/World/temp" unique_id=1530211117 instance=ExtResource("2_tif62")]
+[node name="DebugLayer" type="CanvasLayer" parent="." unique_id=2142842764]
 
-[node name="Polygon2D" parent="Game/World/temp/ProtoLand" index="0" unique_id=424736099]
-polygon = PackedVector2Array(0, 832, 0, 1088, 1920, 1088, 1920, 832, 1568, 832, 1568, 896, 1024, 896, 1024, 672, 288, 672, 288, 768, 0, 768)
-
-[node name="Objects" type="Node2D" parent="Game/World/temp" unique_id=1298519326]
-
-[node name="PlayerSpawn" type="Marker2D" parent="Game/World/temp/Objects" unique_id=286098767]
-
-[editable path="Game/World/temp/ProtoLand"]
+[node name="DebugRoot" type="Control" parent="DebugLayer" unique_id=81622726]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
