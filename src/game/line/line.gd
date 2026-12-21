@@ -1,0 +1,106 @@
+extends Node2D
+
+const VERTEXES: int = 10
+const VERTEX_SHAPE: CircleShape2D = preload("uid://dxnmca8btqijq")
+const VERTEX_DISTANCE: float = 5
+
+const JOINT_BIAS: float = 0
+const JOINT_DAMPING: float = 2
+const JOINT_STIFFNESS: float = 300
+const VERTEX_LINEAR_DAMPING: float = 1.5
+
+@onready var ROOT: Marker2D = $Root
+@onready var ROOT_POS: Vector2 = ROOT.position
+
+var ROOT_VERTEX: AnimatableBody2D
+var END_VERTEX: RigidBody2D
+var vertexes: Array[PhysicsBody2D]
+var springs: Array[DampedSpringJoint2D]
+var line: Line2D
+
+func _ready() -> void:
+	_init_line_visual()
+	_init_line()
+
+func _init_line_visual() -> void:
+	line = Line2D.new()
+	line.width = 4.0
+	line.default_color = Color.WHITE
+	line.joint_mode = Line2D.LINE_JOINT_ROUND
+	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	line.end_cap_mode = Line2D.LINE_CAP_ROUND
+	line.antialiased = true
+	line.top_level = true
+	add_child(line)
+
+func make_vertex() -> RigidBody2D:
+	var vertex := RigidBody2D.new()
+	var collider := CollisionShape2D.new()
+	collider.shape = VERTEX_SHAPE
+	vertex.add_child(collider)
+	vertex.linear_damp = VERTEX_LINEAR_DAMPING
+	
+	vertex.set_collision_mask_value(1, false)
+	vertex.set_collision_mask_value(2, true)
+	vertex.set_collision_layer_value(1, false)
+	vertex.set_collision_layer_value(3, true)
+	var mat := PhysicsMaterial.new()
+	mat.friction = 0.0
+	mat.bounce = 0.0
+	vertex.physics_material_override = mat
+	
+	return vertex
+
+func _init_line() -> void:
+	ROOT_VERTEX = AnimatableBody2D.new()
+	ROOT_VERTEX.name = "Root"
+	ROOT_VERTEX.set_collision_mask_value(1, false)
+	ROOT_VERTEX.set_collision_mask_value(2, true)
+	ROOT_VERTEX.set_collision_layer_value(1, false)
+	ROOT_VERTEX.set_collision_layer_value(3, true)
+	var root_collider := CollisionShape2D.new()
+	root_collider.shape = VERTEX_SHAPE
+	ROOT_VERTEX.add_child(root_collider)
+	add_child(ROOT_VERTEX)
+	vertexes.append(ROOT_VERTEX)
+
+	for i in range(VERTEXES - 2):
+		var vertex := make_vertex()
+		vertex.name = "V" + str(i + 1)
+		
+		add_child(vertex)
+		vertex.position = ROOT_POS + Vector2(0, (i + 1) * VERTEX_DISTANCE)
+		vertexes.append(vertex)
+		
+	END_VERTEX = make_vertex()
+	END_VERTEX.name = "End"
+	vertexes.append(END_VERTEX)
+	END_VERTEX.position = ROOT_POS + Vector2(0, VERTEXES * VERTEX_DISTANCE)
+	add_child(END_VERTEX)
+
+	for i in range(VERTEXES - 1):
+		var joint: DampedSpringJoint2D = DampedSpringJoint2D.new()
+		joint.name = "S" + str(i + 1)
+
+		add_child(joint)
+		joint.rest_length = VERTEX_DISTANCE
+		joint.length = VERTEX_DISTANCE * 2
+		joint.damping = JOINT_DAMPING
+		joint.stiffness = JOINT_STIFFNESS
+		joint.position =  ROOT_POS + Vector2(0, i * VERTEX_DISTANCE)
+		joint.node_a = joint.get_path_to(vertexes[i])
+		joint.node_b = joint.get_path_to(vertexes[i + 1])
+		joint.bias = JOINT_BIAS
+		joint.disable_collision = true
+		
+		springs.append(joint)
+
+func display_line():
+	var pts := PackedVector2Array()
+	for v in vertexes:
+		pts.append(v.global_position)
+	line.points = pts
+
+func _physics_process(_delta: float) -> void:
+	ROOT_VERTEX.position = ROOT_POS
+	display_line()

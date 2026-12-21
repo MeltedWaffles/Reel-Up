@@ -2,14 +2,19 @@
 
 [ext_resource type="Script" uid="uid://bknm0qlbv1742" path="res://src/game/player/player.gd" id="1_yr2hd"]
 [ext_resource type="Texture2D" uid="uid://bih116vycyfgn" path="res://common/blue.svg" id="2_3sks1"]
+[ext_resource type="PackedScene" uid="uid://1j1u0t6x55md" path="res://src/game/line/line.tscn" id="2_aymqg"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_doiot"]
 radius = 35.52
 height = 130.82
 
 [node name="Player" type="CharacterBody2D" unique_id=1437426609]
+collision_mask = 2
 script = ExtResource("1_yr2hd")
 metadata/_custom_type_script = "uid://bknm0qlbv1742"
+
+[node name="Line" parent="." unique_id=1918285029 instance=ExtResource("2_aymqg")]
+position = Vector2(70, -35)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1879248059]
 shape = SubResource("CapsuleShape2D_doiot")
