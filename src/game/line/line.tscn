@@ -6,10 +6,3 @@
 script = ExtResource("1_p03aw")
 
 [node name="Root" type="Marker2D" parent="." unique_id=348479271]
-
-[node name="ColorRect" type="ColorRect" parent="." unique_id=374138245]
-offset_left = -33.0
-offset_top = 22.0
-offset_right = 7.0
-offset_bottom = 24.0
-rotation = -0.6580346

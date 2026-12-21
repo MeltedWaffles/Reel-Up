@@ -1,8 +1,10 @@
 class_name Main extends Node
 
 const PLAYER_SCENE_UID: String = "uid://cntwvpvk6ge1a"
+const ROD_SCENE_UID: String = "uid://1j1u0t6x55md"
 
 var player: Player = null
+var rod: Node2D = null
 var _current_level: BaseLevel = null
 
 @onready var entity_root: Node2D = %EntityRoot
@@ -22,7 +24,13 @@ func _init_player():
 		push_error("Could not load player scene: " + PLAYER_SCENE_UID)
 		return
 		
+	var line_scene: PackedScene = ResourceLoader.load(ROD_SCENE_UID) as PackedScene
+	if line_scene == null:
+		push_error("Could not load line scene: " + PLAYER_SCENE_UID)
+		return
+		
 	player = player_scene.instantiate() as Player
+	rod = line_scene.instantiate()
 	
 	if player == null:
 		push_error("Player scene could not be loaded or is not is not Player type")
@@ -30,6 +38,7 @@ func _init_player():
 	
 	Global.player = player
 	entity_root.add_child(player)
+	entity_root.add_child(rod)
 	
 func _place_player_at_spawn():
 	if player == null:

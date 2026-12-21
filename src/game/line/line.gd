@@ -9,8 +9,10 @@ const JOINT_DAMPING: float = 2
 const JOINT_STIFFNESS: float = 300
 const VERTEX_LINEAR_DAMPING: float = 1.5
 
-@onready var ROOT: Marker2D = $Root
-@onready var ROOT_POS: Vector2 = ROOT.position
+@onready var PLAYER: Player = Global.player 
+
+var ROOT: Marker2D
+var ROOT_POS: Vector2
 
 var ROOT_VERTEX: AnimatableBody2D
 var END_VERTEX: RigidBody2D
@@ -18,9 +20,36 @@ var vertexes: Array[PhysicsBody2D]
 var springs: Array[DampedSpringJoint2D]
 var line: Line2D
 
+const FLING_FORCE: int = 70000
+const FLING_DURATION: float = 0.2
+var fling_vector: Vector2
+var fling_left: float = 0
+
+var stuck: bool = false
+
 func _ready() -> void:
+	await get_tree().process_frame
+	ROOT = PLAYER.rod_tip
+	ROOT_POS = ROOT.global_position
+	
 	_init_line_visual()
 	_init_line()
+	
+	END_VERTEX.body_entered.connect(_on_end_body_entered)
+	
+func _on_end_body_entered(_body: Node):
+	if fling_left > 0 and not stuck:
+		_stick()
+		
+func _stick():
+	stuck = true
+	fling_left = 0.0
+	END_VERTEX.set_deferred("freeze", true)
+	
+func _unstick():
+	stuck = false
+	fling_left = 0.0
+	END_VERTEX.freeze = false
 
 func _init_line_visual() -> void:
 	line = Line2D.new()
@@ -62,21 +91,26 @@ func _init_line() -> void:
 	root_collider.shape = VERTEX_SHAPE
 	ROOT_VERTEX.add_child(root_collider)
 	add_child(ROOT_VERTEX)
+	ROOT_VERTEX.global_position = ROOT_POS
 	vertexes.append(ROOT_VERTEX)
+	
+	
 
 	for i in range(VERTEXES - 2):
 		var vertex := make_vertex()
 		vertex.name = "V" + str(i + 1)
-		
 		add_child(vertex)
-		vertex.position = ROOT_POS + Vector2(0, (i + 1) * VERTEX_DISTANCE)
+		vertex.global_position = ROOT_POS + Vector2(0, (i + 1) * VERTEX_DISTANCE)
 		vertexes.append(vertex)
 		
 	END_VERTEX = make_vertex()
 	END_VERTEX.name = "End"
+	END_VERTEX.contact_monitor = true
+	END_VERTEX.max_contacts_reported = 4
+	END_VERTEX.freeze_mode = RigidBody2D.FREEZE_MODE_STATIC
 	vertexes.append(END_VERTEX)
-	END_VERTEX.position = ROOT_POS + Vector2(0, VERTEXES * VERTEX_DISTANCE)
 	add_child(END_VERTEX)
+	END_VERTEX.global_position = ROOT_POS + Vector2(0, VERTEXES * VERTEX_DISTANCE)
 
 	for i in range(VERTEXES - 1):
 		var joint: DampedSpringJoint2D = DampedSpringJoint2D.new()
@@ -87,7 +121,7 @@ func _init_line() -> void:
 		joint.length = VERTEX_DISTANCE * 2
 		joint.damping = JOINT_DAMPING
 		joint.stiffness = JOINT_STIFFNESS
-		joint.position =  ROOT_POS + Vector2(0, i * VERTEX_DISTANCE)
+		joint.global_position =  ROOT_POS + Vector2(0, i * VERTEX_DISTANCE)
 		joint.node_a = joint.get_path_to(vertexes[i])
 		joint.node_b = joint.get_path_to(vertexes[i + 1])
 		joint.bias = JOINT_BIAS
@@ -101,6 +135,20 @@ func display_line():
 		pts.append(v.global_position)
 	line.points = pts
 
-func _physics_process(_delta: float) -> void:
-	ROOT_VERTEX.position = ROOT_POS
-	display_line()
+func fling(delta: float):
+	if Input.is_action_just_pressed("player_fish") && PLAYER:
+		if stuck:
+			_unstick()
+		else:
+			fling_vector = (get_global_mouse_position() - END_VERTEX.global_position).normalized() * FLING_FORCE
+			fling_left = FLING_DURATION
+	if fling_left <= 0.0:
+		return
+	END_VERTEX.apply_central_force(fling_vector)
+	fling_left -= delta
+	
+func _physics_process(delta: float) -> void:
+	if ROOT && ROOT_VERTEX:
+		ROOT_VERTEX.global_position = ROOT.global_position
+		display_line()
+		fling(delta)

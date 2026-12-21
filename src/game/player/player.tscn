@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bknm0qlbv1742" path="res://src/game/player/player.gd" id="1_yr2hd"]
 [ext_resource type="Texture2D" uid="uid://bih116vycyfgn" path="res://common/blue.svg" id="2_3sks1"]
-[ext_resource type="PackedScene" uid="uid://1j1u0t6x55md" path="res://src/game/line/line.tscn" id="2_aymqg"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_doiot"]
 radius = 35.52
@@ -13,12 +12,19 @@ collision_mask = 2
 script = ExtResource("1_yr2hd")
 metadata/_custom_type_script = "uid://bknm0qlbv1742"
 
-[node name="Line" parent="." unique_id=1918285029 instance=ExtResource("2_aymqg")]
-position = Vector2(70, -35)
-
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1879248059]
 shape = SubResource("CapsuleShape2D_doiot")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=245195020]
 scale = Vector2(1.2131147, 0.9305556)
 texture = ExtResource("2_3sks1")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1037573122]
+offset_left = 38.0
+offset_top = -14.0
+offset_right = 78.0
+offset_bottom = -12.0
+rotation = -0.6580346
+
+[node name="RodTip" type="Marker2D" parent="." unique_id=27641658]
+position = Vector2(70, -35)
