@@ -9,17 +9,24 @@ script = ExtResource("1_3lrls")
 player_spawn = NodePath("Objects/PlayerSpawn")
 metadata/_custom_type_script = "uid://d0p2g4xvmgnl2"
 
-[node name="ProtoLand" parent="." unique_id=1530211117 instance=ExtResource("2_sfsdx")]
-collision_layer = 2
+[node name="ProtoLand2" parent="." unique_id=1530211117 instance=ExtResource("2_sfsdx")]
+position = Vector2(-48, 147)
+
+[node name="Polygon2D" parent="ProtoLand2" index="0" unique_id=424736099]
+polygon = PackedVector2Array(1325, 342, 1333, 936, 1758, 946, 1706, 344)
+
+[node name="ProtoLand" parent="." unique_id=1739466932 instance=ExtResource("2_sfsdx")]
+position = Vector2(0, 193)
 
 [node name="Polygon2D" parent="ProtoLand" index="0" unique_id=424736099]
-polygon = PackedVector2Array(0, 832, 0, 1088, 1920, 1088, 1920, 832, 1568, 832, 1568, 896, 1024, 896, 1024, 672, 288, 672, 288, 768, 0, 768)
+polygon = PackedVector2Array(0, 832, 0, 1088, 1920, 1088, 1920, 832, 1688, 720, 1443, 749, 1100, 832, 1024, 672, 573, 614, 288, 768, 0, 768)
 
 [node name="Objects" type="Node2D" parent="." unique_id=581208339]
 
 [node name="PlayerSpawn" type="Marker2D" parent="Objects" unique_id=606573526]
-position = Vector2(544, 352)
+position = Vector2(135, 761)
 script = ExtResource("3_w3aw5")
 metadata/_custom_type_script = "uid://b7fa10k3du7gn"
 
+[editable path="ProtoLand2"]
 [editable path="ProtoLand"]

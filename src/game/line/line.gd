@@ -1,6 +1,6 @@
 extends Node2D
 
-const VERTEXES: int = 10
+const VERTEXES: int = 6
 const VERTEX_SHAPE: CircleShape2D = preload("uid://dxnmca8btqijq")
 const VERTEX_DISTANCE: float = 5
 
@@ -27,6 +27,25 @@ var fling_left: float = 0
 
 var stuck: bool = false
 
+const BUNGEE_LENGTH: float = 100
+var REEL_SPEED: float = 30
+var BUNGEE_STIFFNESS: float = 1
+const BUNGEE_DAMPING: float = 1
+
+func apply_bungee(delta: float) -> void:
+	if Input.is_action_pressed("player_reel"):
+		BUNGEE_STIFFNESS += REEL_SPEED * delta
+		
+	var offset := END_VERTEX.global_position - ROOT.global_position
+	var stretch := offset.length() - BUNGEE_LENGTH
+	if stretch <= 0.0:
+		return 
+
+	var direction := offset.normalized()
+	var speed_toward_hook := PLAYER.velocity.dot(direction)
+	var pull := stretch * BUNGEE_STIFFNESS - speed_toward_hook * BUNGEE_DAMPING
+	PLAYER.velocity += direction * maxf(pull, 0.0) * delta
+
 func _ready() -> void:
 	await get_tree().process_frame
 	ROOT = PLAYER.rod_tip
@@ -47,6 +66,7 @@ func _stick():
 	END_VERTEX.set_deferred("freeze", true)
 	
 func _unstick():
+	BUNGEE_STIFFNESS = 1
 	stuck = false
 	fling_left = 0.0
 	END_VERTEX.freeze = false
@@ -82,6 +102,7 @@ func make_vertex() -> RigidBody2D:
 
 func _init_line() -> void:
 	ROOT_VERTEX = AnimatableBody2D.new()
+	ROOT_VERTEX.sync_to_physics = false
 	ROOT_VERTEX.name = "Root"
 	ROOT_VERTEX.set_collision_mask_value(1, false)
 	ROOT_VERTEX.set_collision_mask_value(2, true)
@@ -90,17 +111,16 @@ func _init_line() -> void:
 	var root_collider := CollisionShape2D.new()
 	root_collider.shape = VERTEX_SHAPE
 	ROOT_VERTEX.add_child(root_collider)
+	ROOT_VERTEX.position = to_local(ROOT_POS)
 	add_child(ROOT_VERTEX)
-	ROOT_VERTEX.global_position = ROOT_POS
+
 	vertexes.append(ROOT_VERTEX)
-	
-	
 
 	for i in range(VERTEXES - 2):
 		var vertex := make_vertex()
 		vertex.name = "V" + str(i + 1)
+		vertex.position = to_local(ROOT_POS + Vector2(0, (i + 1) * VERTEX_DISTANCE))
 		add_child(vertex)
-		vertex.global_position = ROOT_POS + Vector2(0, (i + 1) * VERTEX_DISTANCE)
 		vertexes.append(vertex)
 		
 	END_VERTEX = make_vertex()
@@ -109,16 +129,15 @@ func _init_line() -> void:
 	END_VERTEX.max_contacts_reported = 4
 	END_VERTEX.freeze_mode = RigidBody2D.FREEZE_MODE_STATIC
 	vertexes.append(END_VERTEX)
+	END_VERTEX.position = to_local(ROOT_POS + Vector2(0, (VERTEXES - 1) * VERTEX_DISTANCE))
 	add_child(END_VERTEX)
-	END_VERTEX.global_position = ROOT_POS + Vector2(0, VERTEXES * VERTEX_DISTANCE)
-
 	for i in range(VERTEXES - 1):
 		var joint: DampedSpringJoint2D = DampedSpringJoint2D.new()
 		joint.name = "S" + str(i + 1)
 
 		add_child(joint)
 		joint.rest_length = VERTEX_DISTANCE
-		joint.length = VERTEX_DISTANCE * 2
+		joint.length = VERTEX_DISTANCE
 		joint.damping = JOINT_DAMPING
 		joint.stiffness = JOINT_STIFFNESS
 		joint.global_position =  ROOT_POS + Vector2(0, i * VERTEX_DISTANCE)
@@ -140,11 +159,10 @@ func fling(delta: float):
 		if stuck:
 			_unstick()
 		else:
-			fling_vector = (get_global_mouse_position() - END_VERTEX.global_position).normalized() * FLING_FORCE
 			fling_left = FLING_DURATION
 	if fling_left <= 0.0:
 		return
-	END_VERTEX.apply_central_force(fling_vector)
+	END_VERTEX.apply_central_force((get_global_mouse_position() - END_VERTEX.global_position).normalized() * FLING_FORCE)
 	fling_left -= delta
 	
 func _physics_process(delta: float) -> void:
@@ -152,3 +170,5 @@ func _physics_process(delta: float) -> void:
 		ROOT_VERTEX.global_position = ROOT.global_position
 		display_line()
 		fling(delta)
+		if stuck:
+			apply_bungee(delta)

@@ -4,20 +4,20 @@
 [ext_resource type="Texture2D" uid="uid://bih116vycyfgn" path="res://common/blue.svg" id="2_3sks1"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_doiot"]
-radius = 35.52
-height = 130.82
+radius = 25.0
+height = 80.0
 
 [node name="Player" type="CharacterBody2D" unique_id=1437426609]
 collision_mask = 2
 script = ExtResource("1_yr2hd")
 metadata/_custom_type_script = "uid://bknm0qlbv1742"
 
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=245195020]
+scale = Vector2(0.852459, 0.653904)
+texture = ExtResource("2_3sks1")
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1879248059]
 shape = SubResource("CapsuleShape2D_doiot")
-
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=245195020]
-scale = Vector2(1.2131147, 0.9305556)
-texture = ExtResource("2_3sks1")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1037573122]
 offset_left = 38.0

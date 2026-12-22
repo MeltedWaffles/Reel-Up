@@ -2,6 +2,14 @@
 
 [ext_resource type="Script" uid="uid://yxv8hjydxc5" path="res://src/core/main/main.gd" id="1_eijcj"]
 
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_6t2ow"]
+normal = Vector2(1, 0)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_eijcj"]
+normal = Vector2(-1, 0)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_p03aw"]
+
 [node name="Main" type="Node" unique_id=1332277074]
 script = ExtResource("1_eijcj")
 metadata/_custom_type_script = "uid://yxv8hjydxc5"
@@ -13,6 +21,28 @@ unique_name_in_owner = true
 
 [node name="LevelRoot" type="Node2D" parent="WorldLayer" unique_id=752353543]
 unique_name_in_owner = true
+
+[node name="Boundaries" type="Node2D" parent="WorldLayer/LevelRoot" unique_id=1372671391]
+
+[node name="Left" type="StaticBody2D" parent="WorldLayer/LevelRoot/Boundaries" unique_id=223074575]
+collision_layer = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldLayer/LevelRoot/Boundaries/Left" unique_id=2077877781]
+shape = SubResource("WorldBoundaryShape2D_6t2ow")
+
+[node name="Right" type="StaticBody2D" parent="WorldLayer/LevelRoot/Boundaries" unique_id=810030895]
+position = Vector2(1920, 0)
+collision_layer = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldLayer/LevelRoot/Boundaries/Right" unique_id=236608856]
+shape = SubResource("WorldBoundaryShape2D_eijcj")
+
+[node name="Bottom" type="StaticBody2D" parent="WorldLayer/LevelRoot/Boundaries" unique_id=854869702]
+position = Vector2(0, 1080)
+collision_layer = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldLayer/LevelRoot/Boundaries/Bottom" unique_id=956206239]
+shape = SubResource("WorldBoundaryShape2D_p03aw")
 
 [node name="DebugLayer" type="CanvasLayer" parent="." unique_id=2142842764]
 
